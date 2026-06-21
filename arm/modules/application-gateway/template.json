@@ -1,0 +1,169 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Azure Application Gateway v2 with minimal HTTP listener, backend pool, and routing rule."
+  },
+  "parameters": {
+    "applicationGatewayName": {
+      "type": "string",
+      "metadata": { "description": "Application Gateway name" }
+    },
+    "subnetId": {
+      "type": "string",
+      "metadata": { "description": "Dedicated subnet ID (must be delegated to Microsoft.Network/applicationGateways)" }
+    },
+    "publicIpAddressId": {
+      "type": "string",
+      "metadata": { "description": "Public IP resource ID for the frontend" }
+    },
+    "skuName": {
+      "type": "string",
+      "defaultValue": "Standard_v2",
+      "allowedValues": ["Standard_v2", "WAF_v2"]
+    },
+    "skuTier": {
+      "type": "string",
+      "defaultValue": "Standard_v2",
+      "allowedValues": ["Standard_v2", "WAF_v2"]
+    },
+    "capacity": {
+      "type": "int",
+      "defaultValue": 2,
+      "minValue": 1,
+      "maxValue": 125
+    },
+    "backendPort": {
+      "type": "int",
+      "defaultValue": 80
+    },
+    "environment": {
+      "type": "string",
+      "allowedValues": ["dev", "staging", "prod"]
+    },
+    "project": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 32
+    },
+    "owner": {
+      "type": "string",
+      "defaultValue": "platform-team"
+    },
+    "commonTags": {
+      "type": "object",
+      "defaultValue": {}
+    }
+  },
+  "variables": {
+    "agwName": "[parameters('applicationGatewayName')]",
+    "agwId": "[resourceId('Microsoft.Network/applicationGateways', variables('agwName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/applicationGateways",
+      "apiVersion": "2023-11-01",
+      "name": "[variables('agwName')]",
+      "location": "[resourceGroup().location]",
+      "tags": "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'application-gateway'), parameters('commonTags'))]",
+      "properties": {
+        "sku": {
+          "name": "[parameters('skuName')]",
+          "tier": "[parameters('skuTier')]",
+          "capacity": "[parameters('capacity')]"
+        },
+        "gatewayIPConfigurations": [
+          {
+            "name": "gateway-ip",
+            "properties": {
+              "subnet": {
+                "id": "[parameters('subnetId')]"
+              }
+            }
+          }
+        ],
+        "frontendIPConfigurations": [
+          {
+            "name": "frontend-ip",
+            "properties": {
+              "publicIPAddress": {
+                "id": "[parameters('publicIpAddressId')]"
+              }
+            }
+          }
+        ],
+        "frontendPorts": [
+          {
+            "name": "http-port",
+            "properties": {
+              "port": 80
+            }
+          }
+        ],
+        "backendAddressPools": [
+          {
+            "name": "backend-pool"
+          }
+        ],
+        "backendHttpSettingsCollection": [
+          {
+            "name": "http-settings",
+            "properties": {
+              "port": "[parameters('backendPort')]",
+              "protocol": "Http",
+              "cookieBasedAffinity": "Disabled",
+              "requestTimeout": 30,
+              "pickHostNameFromBackendAddress": false
+            }
+          }
+        ],
+        "httpListeners": [
+          {
+            "name": "http-listener",
+            "properties": {
+              "frontendIPConfiguration": {
+                "id": "[concat(variables('agwId'), '/frontendIPConfigurations/frontend-ip')]"
+              },
+              "frontendPort": {
+                "id": "[concat(variables('agwId'), '/frontendPorts/http-port')]"
+              },
+              "protocol": "Http"
+            }
+          }
+        ],
+        "requestRoutingRules": [
+          {
+            "name": "basic-rule",
+            "properties": {
+              "ruleType": "Basic",
+              "priority": 100,
+              "httpListener": {
+                "id": "[concat(variables('agwId'), '/httpListeners/http-listener')]"
+              },
+              "backendAddressPool": {
+                "id": "[concat(variables('agwId'), '/backendAddressPools/backend-pool')]"
+              },
+              "backendHttpSettings": {
+                "id": "[concat(variables('agwId'), '/backendHttpSettingsCollection/http-settings')]"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "resourceId": {
+      "type": "string",
+      "value": "[variables('agwId')]"
+    },
+    "resourceName": {
+      "type": "string",
+      "value": "[variables('agwName')]"
+    },
+    "publicIpAddressId": {
+      "type": "string",
+      "value": "[parameters('publicIpAddressId')]"
+    }
+  }
+}

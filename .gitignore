@@ -1,0 +1,25 @@
+# Local reference clones (not part of the repo)
+_ref/
+
+# Secrets and local parameter overrides
+**/parameters.local.json
+**/*.local.json
+*.secrets.json
+
+# Azure CLI
+.azure/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and temp
+*.log
+tmp/
+temp/

@@ -1,0 +1,32 @@
+{
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "owner":  {
+                                     "value":  "platform-team"
+                                 },
+                       "storageAccountName":  {
+                                                  "value":  "stmycompanyappprod01"
+                                              },
+                       "environment":  {
+                                           "value":  "prod"
+                                       },
+                       "containerNames":  {
+                                              "value":  [
+                                                            "uploads",
+                                                            "logs"
+                                                        ]
+                                          },
+                       "versioningEnabled":  {
+                                                 "value":  true
+                                             },
+                       "commonTags":  {
+                                          "value":  {
+                                                        "Purpose":  "application-data"
+                                                    }
+                                      },
+                       "project":  {
+                                       "value":  "mycompany"
+                                   }
+                   }
+}

@@ -1,0 +1,134 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Application stack — Function App, Container Apps, AKS, and API Management. Deploy last."
+  },
+  "parameters": {
+    "templateBaseUri": { "type": "string" },
+    "functionAppName": { "type": "string" },
+    "appServicePlanId": { "type": "string" },
+    "storageAccountConnectionString": { "type": "securestring" },
+    "containerAppName": { "type": "string" },
+    "managedEnvironmentId": { "type": "string" },
+    "containerImage": { "type": "string", "defaultValue": "mcr.microsoft.com/azuredocs/containerapps-helloworld:latest" },
+    "aksClusterName": { "type": "string" },
+    "aksDnsPrefix": { "type": "string" },
+    "apiManagementServiceName": { "type": "string" },
+    "publisherEmail": { "type": "string" },
+    "environment": { "type": "string", "allowedValues": ["dev", "staging", "prod"] },
+    "project": { "type": "string" },
+    "owner": { "type": "string", "defaultValue": "platform-team" }
+  },
+  "variables": {
+    "commonTags": {
+      "Environment": "[parameters('environment')]",
+      "Project": "[parameters('project')]",
+      "Owner": "[parameters('owner')]",
+      "ManagedBy": "ARM",
+      "Stack": "application"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "functionAppModule",
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/function-app/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "functionAppName": { "value": "[parameters('functionAppName')]" },
+          "appServicePlanId": { "value": "[parameters('appServicePlanId')]" },
+          "storageAccountConnectionString": { "value": "[parameters('storageAccountConnectionString')]" },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "containerAppsModule",
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/container-apps/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "containerAppName": { "value": "[parameters('containerAppName')]" },
+          "managedEnvironmentId": { "value": "[parameters('managedEnvironmentId')]" },
+          "containerImage": { "value": "[parameters('containerImage')]" },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "aksModule",
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/aks/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "clusterName": { "value": "[parameters('aksClusterName')]" },
+          "dnsPrefix": { "value": "[parameters('aksDnsPrefix')]" },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "apiManagementModule",
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/api-management/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "serviceName": { "value": "[parameters('apiManagementServiceName')]" },
+          "publisherEmail": { "value": "[parameters('publisherEmail')]" },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "functionAppName": {
+      "type": "string",
+      "value": "[reference('functionAppModule').outputs.resourceName.value]"
+    },
+    "containerAppName": {
+      "type": "string",
+      "value": "[reference('containerAppsModule').outputs.resourceName.value]"
+    },
+    "aksClusterName": {
+      "type": "string",
+      "value": "[reference('aksModule').outputs.resourceName.value]"
+    },
+    "apiManagementServiceName": {
+      "type": "string",
+      "value": "[reference('apiManagementModule').outputs.resourceName.value]"
+    }
+  }
+}

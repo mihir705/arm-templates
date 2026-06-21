@@ -1,0 +1,74 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.ServiceBus/namespaces/queues', parameters('namespaceName'), parameters('queueName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('queueName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Service Bus queue in an existing namespace."
+                 },
+    "resources":  [
+                      {
+                          "type":  "Microsoft.ServiceBus/namespaces/queues",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'service-bus-queue'), parameters('commonTags'))]",
+                          "apiVersion":  "2022-10-01-preview",
+                          "name":  "[concat(parameters('namespaceName'), '/', parameters('queueName'))]",
+                          "location":  "[resourceGroup().location]",
+                          "properties":  {
+                                             "lockDuration":  "PT1M",
+                                             "enablePartitioning":  false,
+                                             "maxDeliveryCount":  10
+                                         }
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "queueName":  {
+                                         "type":  "string"
+                                     },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "namespaceName":  {
+                                             "type":  "string"
+                                         },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 }
+                   }
+}

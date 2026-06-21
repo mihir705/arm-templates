@@ -1,0 +1,79 @@
+{
+    "outputs":  {
+                    "resourceGroupName":  {
+                                              "value":  "[parameters('resourceGroupName')]",
+                                              "type":  "string"
+                                          },
+                    "location":  {
+                                     "value":  "[parameters('location')]",
+                                     "type":  "string"
+                                 },
+                    "resourceGroupId":  {
+                                            "value":  "[resourceId('Microsoft.Resources/resourceGroups', parameters('resourceGroupName'))]",
+                                            "type":  "string"
+                                        }
+                },
+    "metadata":  {
+                     "description":  "Resource Group module. Azure foundation module to scope resources in a region."
+                 },
+    "resources":  [
+                      {
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'resource-group'), parameters('commonTags'))]",
+                          "name":  "[parameters('resourceGroupName')]",
+                          "apiVersion":  "2021-04-01",
+                          "type":  "Microsoft.Resources/resourceGroups",
+                          "location":  "[parameters('location')]"
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "resourceGroupName":  {
+                                                 "metadata":  {
+                                                                  "description":  "Name of the resource group"
+                                                              },
+                                                 "type":  "string"
+                                             },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "location":  {
+                                        "metadata":  {
+                                                         "description":  "Azure region"
+                                                     },
+                                        "type":  "string"
+                                    }
+                   }
+}

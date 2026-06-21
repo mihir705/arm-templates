@@ -1,0 +1,192 @@
+{
+    "outputs":  {
+                    "storageAccountId":  {
+                                             "value":  "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]",
+                                             "type":  "string"
+                                         },
+                    "versioningEnabled":  {
+                                              "value":  "[parameters('versioningEnabled')]",
+                                              "type":  "bool"
+                                          },
+                    "primaryBlobEndpoint":  {
+                                                "value":  "[reference(resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName')), '2023-01-01').primaryEndpoints.blob]",
+                                                "type":  "string"
+                                            },
+                    "storageAccountName":  {
+                                               "value":  "[parameters('storageAccountName')]",
+                                               "type":  "string"
+                                           },
+                    "networkRulesEnabled":  {
+                                                "value":  "[parameters('enableNetworkRules')]",
+                                                "type":  "bool"
+                                            }
+                },
+    "metadata":  {
+                     "description":  "Storage Account module with secure defaults."
+                 },
+    "resources":  [
+                      {
+                          "properties":  {
+                                             "supportsHttpsTrafficOnly":  true,
+                                             "blobServices":  {
+                                                                  "containerDeleteRetentionPolicy":  {
+                                                                                                         "days":  7,
+                                                                                                         "enabled":  true
+                                                                                                     },
+                                                                  "deleteRetentionPolicy":  {
+                                                                                                "days":  7,
+                                                                                                "enabled":  true
+                                                                                            }
+                                                              },
+                                             "minimumTlsVersion":  "TLS1_2",
+                                             "allowBlobPublicAccess":  false,
+                                             "networkAcls":  {
+                                                                 "bypass":  "AzureServices",
+                                                                 "defaultAction":  "[if(parameters('enableNetworkRules'), parameters('networkRulesDefaultAction'), 'Allow')]",
+                                                                 "virtualNetworkRules":  [
+
+                                                                                         ],
+                                                                 "ipRules":  [
+
+                                                                             ]
+                                                             },
+                                             "accessTier":  "Hot",
+                                             "encryption":  {
+                                                                "requireInfrastructureEncryption":  true,
+                                                                "keySource":  "Microsoft.Storage",
+                                                                "services":  {
+                                                                                 "blob":  {
+                                                                                              "enabled":  true
+                                                                                          },
+                                                                                 "file":  {
+                                                                                              "enabled":  true
+                                                                                          }
+                                                                             }
+                                                            },
+                                             "allowSharedKeyAccess":  true
+                                         },
+                          "apiVersion":  "2023-01-01",
+                          "sku":  {
+                                      "name":  "[concat(parameters('accountTier'), '_', parameters('accountReplicationType'))]"
+                                  },
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'storage-account'), parameters('commonTags'))]",
+                          "location":  "[resourceGroup().location]",
+                          "type":  "Microsoft.Storage/storageAccounts",
+                          "name":  "[parameters('storageAccountName')]",
+                          "kind":  "StorageV2"
+                      },
+                      {
+                          "condition":  "[parameters('versioningEnabled')]",
+                          "dependsOn":  [
+                                            "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
+                                        ],
+                          "properties":  {
+                                             "isVersioningEnabled":  true
+                                         },
+                          "type":  "Microsoft.Storage/storageAccounts/blobServices",
+                          "name":  "[concat(parameters('storageAccountName'), '/default')]",
+                          "apiVersion":  "2023-01-01"
+                      },
+                      {
+                          "name":  "[concat(parameters('storageAccountName'), '/default/', parameters('containerNames')[copyIndex()])]",
+                          "dependsOn":  [
+                                            "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
+                                        ],
+                          "properties":  {
+                                             "publicAccess":  "None"
+                                         },
+                          "type":  "Microsoft.Storage/storageAccounts/blobServices/containers",
+                          "copy":  {
+                                       "count":  "[length(parameters('containerNames'))]",
+                                       "name":  "containerCopy"
+                                   },
+                          "apiVersion":  "2023-01-01"
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "enableNetworkRules":  {
+                                                  "defaultValue":  false,
+                                                  "type":  "bool"
+                                              },
+                       "versioningEnabled":  {
+                                                 "defaultValue":  true,
+                                                 "type":  "bool"
+                                             },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "containerNames":  {
+                                              "defaultValue":  [
+
+                                                               ],
+                                              "type":  "array"
+                                          },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "networkRulesDefaultAction":  {
+                                                         "defaultValue":  "Deny",
+                                                         "allowedValues":  [
+                                                                               "Allow",
+                                                                               "Deny"
+                                                                           ],
+                                                         "type":  "string"
+                                                     },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "storageAccountName":  {
+                                                  "maxLength":  24,
+                                                  "minLength":  3,
+                                                  "type":  "string"
+                                              },
+                       "accountTier":  {
+                                           "defaultValue":  "Standard",
+                                           "allowedValues":  [
+                                                                 "Standard",
+                                                                 "Premium"
+                                                             ],
+                                           "type":  "string"
+                                       },
+                       "accountReplicationType":  {
+                                                      "defaultValue":  "LRS",
+                                                      "allowedValues":  [
+                                                                            "LRS",
+                                                                            "GRS",
+                                                                            "RAGRS",
+                                                                            "ZRS",
+                                                                            "GZRS",
+                                                                            "RAGZRS"
+                                                                        ],
+                                                      "type":  "string"
+                                                  }
+                   }
+}

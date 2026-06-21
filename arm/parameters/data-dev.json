@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "templateBaseUri": { "value": "https://REPLACE_WITH_STORAGE_ACCOUNT.blob.core.windows.net/arm-templates/v1/" },
+    "serverName": { "value": "psql-mycompany-dev" },
+    "administratorLoginPassword": { "value": "REPLACE_AT_DEPLOY_TIME" },
+    "storageAccountName": { "value": "stmycompanyappdev01" },
+    "shareName": { "value": "appdata" },
+    "eventHubNamespaceName": { "value": "evh-mycompany-dev" },
+    "environment": { "value": "dev" },
+    "project": { "value": "mycompany" },
+    "owner": { "value": "platform-team" }
+  }
+}

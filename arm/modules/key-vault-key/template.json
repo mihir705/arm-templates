@@ -1,0 +1,90 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.KeyVault/vaults/keys', parameters('keyVaultName'), parameters('keyName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('keyName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Creates an RSA key in an existing Key Vault."
+                 },
+    "resources":  [
+                      {
+                          "type":  "Microsoft.KeyVault/vaults/keys",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'key-vault-key'), parameters('commonTags'))]",
+                          "apiVersion":  "2023-07-01",
+                          "name":  "[concat(parameters('keyVaultName'), '/', parameters('keyName'))]",
+                          "location":  "[resourceGroup().location]",
+                          "properties":  {
+                                             "keySize":  "[parameters('keySize')]",
+                                             "keyOps":  [
+                                                            "encrypt",
+                                                            "decrypt",
+                                                            "sign",
+                                                            "verify",
+                                                            "wrapKey",
+                                                            "unwrapKey"
+                                                        ],
+                                             "kty":  "RSA"
+                                         }
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "keySize":  {
+                                       "defaultValue":  2048,
+                                       "allowedValues":  [
+                                                             2048,
+                                                             3072,
+                                                             4096
+                                                         ],
+                                       "type":  "int"
+                                   },
+                       "keyVaultName":  {
+                                            "type":  "string"
+                                        },
+                       "keyName":  {
+                                       "type":  "string"
+                                   }
+                   }
+}

@@ -1,0 +1,105 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.Network/virtualNetworks', parameters('vnetName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('vnetName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Azure VNet with public and private subnets. Equivalent of AWS VPC."
+                 },
+    "resources":  [
+                      {
+                          "type":  "Microsoft.Network/virtualNetworks",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'vnet'), parameters('commonTags'))]",
+                          "apiVersion":  "2023-11-01",
+                          "name":  "[parameters('vnetName')]",
+                          "location":  "[resourceGroup().location]",
+                          "properties":  {
+                                             "subnets":  [
+                                                             {
+                                                                 "properties":  {
+                                                                                    "addressPrefix":  "[parameters('publicSubnetPrefix')]",
+                                                                                    "defaultOutboundAccess":  true
+                                                                                },
+                                                                 "name":  "public"
+                                                             },
+                                                             {
+                                                                 "properties":  {
+                                                                                    "addressPrefix":  "[parameters('privateSubnetPrefix')]",
+                                                                                    "defaultOutboundAccess":  "[not(parameters('enableNatGateway'))]"
+                                                                                },
+                                                                 "name":  "private"
+                                                             }
+                                                         ],
+                                             "addressSpace":  {
+                                                                  "addressPrefixes":  "[parameters('addressPrefixes')]"
+                                                              }
+                                         }
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "publicSubnetPrefix":  {
+                                                  "defaultValue":  "10.0.1.0/24",
+                                                  "type":  "string"
+                                              },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "vnetName":  {
+                                        "type":  "string"
+                                    },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "privateSubnetPrefix":  {
+                                                   "defaultValue":  "10.0.2.0/24",
+                                                   "type":  "string"
+                                               },
+                       "addressPrefixes":  {
+                                               "defaultValue":  [
+                                                                    "10.0.0.0/16"
+                                                                ],
+                                               "type":  "array"
+                                           },
+                       "enableNatGateway":  {
+                                                "defaultValue":  true,
+                                                "type":  "bool"
+                                            }
+                   }
+}

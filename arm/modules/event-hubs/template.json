@@ -1,0 +1,84 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.EventHub/namespaces', parameters('namespaceName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('namespaceName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Event Hubs namespace with Kafka endpoint and TLS 1.2."
+                 },
+    "resources":  [
+                      {
+                          "sku":  {
+                                      "capacity":  "[parameters('capacity')]",
+                                      "name":  "[parameters('skuName')]",
+                                      "tier":  "[parameters('skuName')]"
+                                  },
+                          "type":  "Microsoft.EventHub/namespaces",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'event-hubs'), parameters('commonTags'))]",
+                          "apiVersion":  "2023-01-01-preview",
+                          "name":  "[parameters('namespaceName')]",
+                          "location":  "[resourceGroup().location]",
+                          "properties":  {
+                                             "minimumTlsVersion":  "1.2",
+                                             "isAutoInflateEnabled":  false,
+                                             "kafkaEnabled":  true
+                                         }
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "capacity":  {
+                                        "defaultValue":  1,
+                                        "type":  "int"
+                                    },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "skuName":  {
+                                       "defaultValue":  "Standard",
+                                       "type":  "string"
+                                   },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "namespaceName":  {
+                                             "type":  "string"
+                                         },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 }
+                   }
+}

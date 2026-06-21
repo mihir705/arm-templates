@@ -1,0 +1,146 @@
+{
+    "outputs":  {
+                    "keyVaultName":  {
+                                         "value":  "[parameters('keyVaultName')]",
+                                         "type":  "string"
+                                     },
+                    "purgeProtectionEnabled":  {
+                                                   "value":  "[parameters('purgeProtectionEnabled')]",
+                                                   "type":  "bool"
+                                               },
+                    "keyVaultId":  {
+                                       "value":  "[resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName'))]",
+                                       "type":  "string"
+                                   },
+                    "networkAclsEnabled":  {
+                                               "value":  "[parameters('enableNetworkAcls')]",
+                                               "type":  "bool"
+                                           },
+                    "rbacAuthorizationEnabled":  {
+                                                     "value":  "[parameters('enableRbacAuthorization')]",
+                                                     "type":  "bool"
+                                                 },
+                    "keyVaultUri":  {
+                                        "value":  "[reference(resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName')), '2023-07-01').vaultUri]",
+                                        "type":  "string"
+                                    }
+                },
+    "metadata":  {
+                     "description":  "Key Vault module with RBAC, purge protection, and network ACLs."
+                 },
+    "resources":  [
+                      {
+                          "name":  "[parameters('keyVaultName')]",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'key-vault'), parameters('commonTags'))]",
+                          "properties":  {
+                                             "sku":  {
+                                                         "name":  "[parameters('skuName')]",
+                                                         "family":  "A"
+                                                     },
+                                             "enabledForTemplateDeployment":  false,
+                                             "enableRbacAuthorization":  "[parameters('enableRbacAuthorization')]",
+                                             "enabledForDiskEncryption":  false,
+                                             "tenantId":  "[parameters('tenantId')]",
+                                             "enabledForDeployment":  false,
+                                             "enablePurgeProtection":  "[parameters('purgeProtectionEnabled')]",
+                                             "enableSoftDelete":  true,
+                                             "networkAcls":  {
+                                                                 "bypass":  "AzureServices",
+                                                                 "defaultAction":  "[if(parameters('enableNetworkAcls'), parameters('networkAclsDefaultAction'), 'Allow')]",
+                                                                 "virtualNetworkRules":  [
+
+                                                                                         ],
+                                                                 "ipRules":  [
+
+                                                                             ]
+                                                             },
+                                             "softDeleteRetentionInDays":  "[parameters('softDeleteRetentionInDays')]"
+                                         },
+                          "type":  "Microsoft.KeyVault/vaults",
+                          "apiVersion":  "2023-07-01",
+                          "location":  "[resourceGroup().location]"
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "networkAclsDefaultAction":  {
+                                                        "defaultValue":  "Deny",
+                                                        "allowedValues":  [
+                                                                              "Allow",
+                                                                              "Deny"
+                                                                          ],
+                                                        "type":  "string"
+                                                    },
+                       "tenantId":  {
+                                        "defaultValue":  "[subscription().tenantId]",
+                                        "type":  "string"
+                                    },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "enableNetworkAcls":  {
+                                                 "defaultValue":  true,
+                                                 "type":  "bool"
+                                             },
+                       "purgeProtectionEnabled":  {
+                                                      "defaultValue":  true,
+                                                      "type":  "bool"
+                                                  },
+                       "skuName":  {
+                                       "defaultValue":  "standard",
+                                       "allowedValues":  [
+                                                             "standard",
+                                                             "premium"
+                                                         ],
+                                       "type":  "string"
+                                   },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "enableRbacAuthorization":  {
+                                                       "defaultValue":  true,
+                                                       "type":  "bool"
+                                                   },
+                       "keyVaultName":  {
+                                            "maxLength":  24,
+                                            "minLength":  3,
+                                            "type":  "string"
+                                        },
+                       "softDeleteRetentionInDays":  {
+                                                         "defaultValue":  90,
+                                                         "minValue":  7,
+                                                         "maxValue":  90,
+                                                         "type":  "int"
+                                                     }
+                   }
+}

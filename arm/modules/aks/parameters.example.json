@@ -1,0 +1,32 @@
+{
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "value":  {
+                                                        "Purpose":  "aks"
+                                                    }
+                                      },
+                       "clusterName":  {
+                                           "value":  "aks-mycompany-prod"
+                                       },
+                       "environment":  {
+                                           "value":  "prod"
+                                       },
+                       "project":  {
+                                       "value":  "mycompany"
+                                   },
+                       "dnsPrefix":  {
+                                         "value":  "mycompany-prod"
+                                     },
+                       "subnetId":  {
+                                        "value":  "REPLACE_WITH_AKS_NODE_SUBNET_ID"
+                                    },
+                       "nodeVmSize":  {
+                                          "value":  "Standard_D2s_v7"
+                                      },
+                       "owner":  {
+                                     "value":  "platform-team"
+                                 }
+                   }
+}

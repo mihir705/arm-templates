@@ -1,0 +1,103 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Data stack — PostgreSQL, Event Hubs, and storage shares. Deploy after network."
+  },
+  "parameters": {
+    "templateBaseUri": { "type": "string" },
+    "serverName": { "type": "string" },
+    "administratorLoginPassword": { "type": "securestring" },
+    "storageAccountName": { "type": "string" },
+    "shareName": { "type": "string", "defaultValue": "appdata" },
+    "eventHubNamespaceName": { "type": "string" },
+    "environment": { "type": "string", "allowedValues": ["dev", "staging", "prod"] },
+    "project": { "type": "string" },
+    "owner": { "type": "string", "defaultValue": "platform-team" }
+  },
+  "variables": {
+    "commonTags": {
+      "Environment": "[parameters('environment')]",
+      "Project": "[parameters('project')]",
+      "Owner": "[parameters('owner')]",
+      "ManagedBy": "ARM",
+      "Stack": "data"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "postgresqlModule",
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/postgresql-flexible/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "serverName": { "value": "[parameters('serverName')]" },
+          "administratorLoginPassword": { "value": "[parameters('administratorLoginPassword')]" },
+          "publicNetworkAccess": { "value": "Disabled" },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "storageShareModule",
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/storage-share/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "storageAccountName": { "value": "[parameters('storageAccountName')]" },
+          "shareName": { "value": "[parameters('shareName')]" },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "eventHubsModule",
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/event-hubs/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "namespaceName": { "value": "[parameters('eventHubNamespaceName')]" },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "postgresqlServerName": {
+      "type": "string",
+      "value": "[reference('postgresqlModule').outputs.resourceName.value]"
+    },
+    "storageShareName": {
+      "type": "string",
+      "value": "[reference('storageShareModule').outputs.resourceName.value]"
+    },
+    "eventHubNamespaceName": {
+      "type": "string",
+      "value": "[reference('eventHubsModule').outputs.resourceName.value]"
+    }
+  }
+}

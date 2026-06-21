@@ -1,0 +1,73 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.Network/networkSecurityGroups', parameters('nsgName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('nsgName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Azure NSG with optional default egress. Equivalent of AWS security-group."
+                 },
+    "resources":  [
+                      {
+                          "type":  "Microsoft.Network/networkSecurityGroups",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'nsg'), parameters('commonTags'))]",
+                          "apiVersion":  "2023-11-01",
+                          "name":  "[parameters('nsgName')]",
+                          "location":  "[resourceGroup().location]",
+                          "properties":  {
+                                             "securityRules":  "[if(parameters('createDefaultEgress'), createArray(createObject('name', 'allow-all-outbound', 'properties', createObject('priority', 100, 'protocol', '*', 'access', 'Allow', 'direction', 'Outbound', 'sourceAddressPrefix', '*', 'sourcePortRange', '*', 'destinationAddressPrefix', '*', 'destinationPortRange', '*'))), createArray())]"
+                                         }
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "nsgName":  {
+                                       "type":  "string"
+                                   },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "createDefaultEgress":  {
+                                                   "defaultValue":  true,
+                                                   "type":  "bool"
+                                               },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       }
+                   }
+}
