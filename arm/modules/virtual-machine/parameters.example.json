@@ -1,0 +1,29 @@
+{
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "vmName":  {
+                                      "value":  "vm-mycompany-app-01"
+                                  },
+                       "networkInterfaceId":  {
+                                                  "value":  "REPLACE_WITH_NIC_ID"
+                                              },
+                       "sshPublicKey":  {
+                                            "value":  "REPLACE_WITH_SSH_PUBLIC_KEY"
+                                        },
+                       "environment":  {
+                                           "value":  "prod"
+                                       },
+                       "project":  {
+                                       "value":  "mycompany"
+                                   },
+                       "owner":  {
+                                     "value":  "platform-team"
+                                 },
+                       "commonTags":  {
+                                          "value":  {
+                                                        "Purpose":  "virtual machine"
+                                                    }
+                                      }
+                   }
+}

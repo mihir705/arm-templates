@@ -1,0 +1,107 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.Web/sites', parameters('functionAppName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('functionAppName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Azure Function App on Linux with HTTPS-only and managed identity."
+                 },
+    "resources":  [
+                      {
+                          "identity":  {
+                                           "type":  "SystemAssigned"
+                                       },
+                          "type":  "Microsoft.Web/sites",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'function-app'), parameters('commonTags'))]",
+                          "apiVersion":  "2023-12-01",
+                          "name":  "[parameters('functionAppName')]",
+                          "kind":  "functionapp,linux",
+                          "location":  "[resourceGroup().location]",
+                          "properties":  {
+                                             "httpsOnly":  true,
+                                             "serverFarmId":  "[parameters('appServicePlanId')]",
+                                             "siteConfig":  {
+                                                                "appSettings":  [
+                                                                                    {
+                                                                                        "value":  "[parameters('storageAccountConnectionString')]",
+                                                                                        "name":  "AzureWebJobsStorage"
+                                                                                    },
+                                                                                    {
+                                                                                        "value":  "~4",
+                                                                                        "name":  "FUNCTIONS_EXTENSION_VERSION"
+                                                                                    },
+                                                                                    {
+                                                                                        "value":  "[parameters('workerRuntime')]",
+                                                                                        "name":  "FUNCTIONS_WORKER_RUNTIME"
+                                                                                    }
+                                                                                ],
+                                                                "ftpsState":  "Disabled",
+                                                                "minTlsVersion":  "1.2",
+                                                                "linuxFxVersion":  "[parameters('linuxFxVersion')]"
+                                                            }
+                                         }
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "linuxFxVersion":  {
+                                              "defaultValue":  "Python|3.11",
+                                              "type":  "string"
+                                          },
+                       "functionAppName":  {
+                                               "type":  "string"
+                                           },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "storageAccountConnectionString":  {
+                                                              "type":  "securestring"
+                                                          },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "appServicePlanId":  {
+                                                "type":  "string"
+                                            },
+                       "workerRuntime":  {
+                                             "defaultValue":  "python",
+                                             "type":  "string"
+                                         }
+                   }
+}

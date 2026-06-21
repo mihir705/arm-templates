@@ -1,0 +1,80 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.KeyVault/vaults/secrets', parameters('keyVaultName'), parameters('secretName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('secretName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Creates a secret in an existing Key Vault. Deploy after key-vault module."
+                 },
+    "resources":  [
+                      {
+                          "type":  "Microsoft.KeyVault/vaults/secrets",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'key-vault-secret'), parameters('commonTags'))]",
+                          "apiVersion":  "2023-07-01",
+                          "name":  "[concat(parameters('keyVaultName'), '/', parameters('secretName'))]",
+                          "location":  "[resourceGroup().location]",
+                          "properties":  {
+                                             "contentType":  "[parameters('contentType')]",
+                                             "value":  "[parameters('secretValue')]"
+                                         }
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "secretValue":  {
+                                           "type":  "securestring"
+                                       },
+                       "contentType":  {
+                                           "defaultValue":  "text/plain",
+                                           "type":  "string"
+                                       },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "secretName":  {
+                                          "type":  "string"
+                                      },
+                       "keyVaultName":  {
+                                            "type":  "string"
+                                        }
+                   }
+}

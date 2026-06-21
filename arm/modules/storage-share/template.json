@@ -1,0 +1,75 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.Storage/storageAccounts/fileServices/shares', parameters('storageAccountName'), 'default', parameters('shareName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('shareName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Azure Files share in an existing storage account."
+                 },
+    "resources":  [
+                      {
+                          "type":  "Microsoft.Storage/storageAccounts/fileServices/shares",
+                          "apiVersion":  "2023-01-01",
+                          "name":  "[concat(parameters('storageAccountName'), '/default/', parameters('shareName'))]",
+                          "properties":  {
+                                             "shareQuota":  "[parameters('shareQuota')]",
+                                             "enabledProtocols":  "SMB"
+                                         }
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "storageAccountName":  {
+                                                  "type":  "string"
+                                              },
+                       "shareName":  {
+                                         "type":  "string"
+                                     },
+                       "shareQuota":  {
+                                          "defaultValue":  100,
+                                          "type":  "int"
+                                      }
+                   }
+}

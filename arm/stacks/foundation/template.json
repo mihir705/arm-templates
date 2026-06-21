@@ -1,0 +1,158 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Foundation stack — resource group, storage account, and Key Vault. Deploy first."
+  },
+  "parameters": {
+    "templateBaseUri": {
+      "type": "string",
+      "metadata": {
+        "description": "Base URI for nested module templates (Azure Storage blob URL with trailing slash)"
+      }
+    },
+    "resourceGroupName": {
+      "type": "string",
+      "defaultValue": "rg-mycompany-app-prod"
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "eastus"
+    },
+    "storageAccountName": {
+      "type": "string"
+    },
+    "keyVaultName": {
+      "type": "string"
+    },
+    "environment": {
+      "type": "string",
+      "allowedValues": ["dev", "staging", "prod"]
+    },
+    "project": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "string",
+      "defaultValue": "platform-team"
+    }
+  },
+  "variables": {
+    "commonTags": {
+      "Environment": "[parameters('environment')]",
+      "Project": "[parameters('project')]",
+      "Owner": "[parameters('owner')]",
+      "ManagedBy": "ARM",
+      "Stack": "foundation"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "resourceGroupModule",
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/resource-group/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "resourceGroupName": { "value": "[parameters('resourceGroupName')]" },
+          "location": { "value": "[parameters('location')]" },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "storageAccountModule",
+      "dependsOn": ["[resourceId('Microsoft.Resources/deployments', 'resourceGroupModule')]"],
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/storage-account/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "storageAccountName": { "value": "[parameters('storageAccountName')]" },
+          "versioningEnabled": { "value": true },
+          "containerNames": { "value": ["uploads", "logs"] },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "keyVaultModule",
+      "dependsOn": ["[resourceId('Microsoft.Resources/deployments', 'resourceGroupModule')]"],
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/key-vault/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "keyVaultName": { "value": "[parameters('keyVaultName')]" },
+          "enableRbacAuthorization": { "value": true },
+          "purgeProtectionEnabled": { "value": true },
+          "enableNetworkAcls": { "value": true },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "rbacIdentityModule",
+      "dependsOn": ["[resourceId('Microsoft.Resources/deployments', 'resourceGroupModule')]"],
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/rbac-role/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "identityName": { "value": "[concat('id-', parameters('project'), '-', parameters('environment'))]" },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "resourceGroupName": {
+      "type": "string",
+      "value": "[reference('resourceGroupModule').outputs.resourceGroupName.value]"
+    },
+    "storageAccountName": {
+      "type": "string",
+      "value": "[reference('storageAccountModule').outputs.storageAccountName.value]"
+    },
+    "keyVaultName": {
+      "type": "string",
+      "value": "[reference('keyVaultModule').outputs.keyVaultName.value]"
+    },
+    "keyVaultUri": {
+      "type": "string",
+      "value": "[reference('keyVaultModule').outputs.keyVaultUri.value]"
+    },
+    "managedIdentityPrincipalId": {
+      "type": "string",
+      "value": "[reference('rbacIdentityModule').outputs.resourceId.value]"
+    }
+  }
+}

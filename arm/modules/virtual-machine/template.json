@@ -1,0 +1,128 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.Compute/virtualMachines', parameters('vmName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('vmName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Linux VM with SSH key auth and system-assigned identity."
+                 },
+    "resources":  [
+                      {
+                          "type":  "Microsoft.Compute/virtualMachines",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'virtual-machine'), parameters('commonTags'))]",
+                          "apiVersion":  "2023-09-01",
+                          "name":  "[parameters('vmName')]",
+                          "identity":  {
+                                           "type":  "SystemAssigned"
+                                       },
+                          "location":  "[resourceGroup().location]",
+                          "properties":  {
+                                             "storageProfile":  {
+                                                                    "imageReference":  {
+                                                                                           "publisher":  "Canonical",
+                                                                                           "version":  "latest",
+                                                                                           "offer":  "0001-com-ubuntu-server-jammy",
+                                                                                           "sku":  "22_04-lts-gen2"
+                                                                                       },
+                                                                    "osDisk":  {
+                                                                                   "managedDisk":  {
+                                                                                                       "storageAccountType":  "[parameters('osDiskType')]"
+                                                                                                   },
+                                                                                   "createOption":  "FromImage"
+                                                                               }
+                                                                },
+                                             "networkProfile":  {
+                                                                    "networkInterfaces":  [
+                                                                                              {
+                                                                                                  "id":  "[parameters('networkInterfaceId')]"
+                                                                                              }
+                                                                                          ]
+                                                                },
+                                             "osProfile":  {
+                                                               "computerName":  "[parameters('vmName')]",
+                                                               "linuxConfiguration":  {
+                                                                                          "disablePasswordAuthentication":  true,
+                                                                                          "ssh":  {
+                                                                                                      "publicKeys":  [
+                                                                                                                         {
+                                                                                                                             "keyData":  "[parameters('sshPublicKey')]",
+                                                                                                                             "path":  "[concat('/home/', parameters('adminUsername'), '/.ssh/authorized_keys')]"
+                                                                                                                         }
+                                                                                                                     ]
+                                                                                                  }
+                                                                                      },
+                                                               "adminUsername":  "[parameters('adminUsername')]"
+                                                           },
+                                             "hardwareProfile":  {
+                                                                     "vmSize":  "[parameters('vmSize')]"
+                                                                 }
+                                         }
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "sshPublicKey":  {
+                                            "type":  "string"
+                                        },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "networkInterfaceId":  {
+                                                  "type":  "string"
+                                              },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "osDiskType":  {
+                                          "defaultValue":  "Premium_LRS",
+                                          "type":  "string"
+                                      },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "adminUsername":  {
+                                             "defaultValue":  "azureuser",
+                                             "type":  "string"
+                                         },
+                       "vmName":  {
+                                      "type":  "string"
+                                  },
+                       "vmSize":  {
+                                      "defaultValue":  "Standard_B2s",
+                                      "type":  "string"
+                                  }
+                   }
+}

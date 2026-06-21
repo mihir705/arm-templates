@@ -1,0 +1,23 @@
+{
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "environment":  {
+                                           "value":  "prod"
+                                       },
+                       "project":  {
+                                       "value":  "mycompany"
+                                   },
+                       "owner":  {
+                                     "value":  "platform-team"
+                                 },
+                       "containerAppName":  {
+                                                "value":  "ca-mycompany-api-prod"
+                                            },
+                       "commonTags":  {
+                                          "value":  {
+                                                        "Purpose":  "container apps"
+                                                    }
+                                      }
+                   }
+}

@@ -1,0 +1,124 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.ContainerService/managedClusters', parameters('clusterName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('clusterName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Azure Kubernetes Service with system-assigned identity and Azure CNI Overlay."
+                 },
+    "resources":  [
+                      {
+                          "sku":  {
+                                      "name":  "Base",
+                                      "tier":  "[parameters('skuTier')]"
+                                  },
+                          "type":  "Microsoft.ContainerService/managedClusters",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'aks'), parameters('commonTags'))]",
+                          "apiVersion":  "2024-01-01",
+                          "name":  "[parameters('clusterName')]",
+                          "identity":  {
+                                           "type":  "SystemAssigned"
+                                       },
+                          "location":  "[resourceGroup().location]",
+                          "properties":  {
+                                             "networkProfile":  {
+                                                                    "loadBalancerSku":  "standard",
+                                                                    "networkPlugin":  "azure",
+                                                                    "networkPluginMode":  "overlay",
+                                                                    "podCidr":  "[parameters('podCidr')]"
+                                                                },
+                                             "agentPoolProfiles":  [
+                                                                       {
+                                                                           "name":  "system",
+                                                                           "osType":  "Linux",
+                                                                           "vmSize":  "[parameters('nodeVmSize')]",
+                                                                           "vnetSubnetID":  "[parameters('subnetId')]",
+                                                                           "type":  "VirtualMachineScaleSets",
+                                                                           "count":  "[parameters('nodeCount')]",
+                                                                           "mode":  "System"
+                                                                       }
+                                                                   ],
+                                             "dnsPrefix":  "[parameters('dnsPrefix')]"
+                                         }
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "clusterName":  {
+                                           "type":  "string"
+                                       },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "skuTier":  {
+                                       "defaultValue":  "Standard",
+                                       "type":  "string"
+                                   },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "dnsPrefix":  {
+                                         "type":  "string"
+                                     },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "subnetId":  {
+                                        "type":  "string",
+                                        "metadata":  {
+                                                         "description":  "Dedicated AKS node subnet ID (must not be delegated for Azure CNI Overlay)"
+                                                     }
+                                    },
+                       "podCidr":  {
+                                       "defaultValue":  "10.244.0.0/16",
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Private CIDR for pod overlay networking"
+                                                    }
+                                   },
+                       "nodeVmSize":  {
+                                          "defaultValue":  "Standard_D2s_v7",
+                                          "type":  "string",
+                                          "metadata":  {
+                                                           "description":  "Node pool VM size; must be allowed for AKS in the target region/subscription"
+                                                       }
+                                      },
+                       "nodeCount":  {
+                                         "defaultValue":  3,
+                                         "type":  "int"
+                                     }
+                   }
+}

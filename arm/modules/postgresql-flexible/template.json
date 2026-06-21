@@ -1,0 +1,116 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers', parameters('serverName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('serverName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Azure Database for PostgreSQL flexible server with secure defaults."
+                 },
+    "resources":  [
+                      {
+                          "sku":  {
+                                      "name":  "[parameters('skuName')]",
+                                      "tier":  "[parameters('skuTier')]"
+                                  },
+                          "type":  "Microsoft.DBforPostgreSQL/flexibleServers",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'postgresql-flexible'), parameters('commonTags'))]",
+                          "apiVersion":  "2023-06-01-preview",
+                          "name":  "[parameters('serverName')]",
+                          "location":  "[resourceGroup().location]",
+                          "properties":  {
+                                             "administratorLoginPassword":  "[parameters('administratorLoginPassword')]",
+                                             "version":  "[parameters('postgresVersion')]",
+                                             "network":  {
+                                                             "publicNetworkAccess":  "[parameters('publicNetworkAccess')]"
+                                                         },
+                                             "administratorLogin":  "[parameters('administratorLogin')]",
+                                             "storage":  {
+                                                             "storageSizeGB":  "[parameters('storageSizeGB')]",
+                                                             "autoGrow":  "Enabled"
+                                                         },
+                                             "backup":  {
+                                                            "backupRetentionDays":  "[parameters('backupRetentionDays')]"
+                                                        }
+                                         }
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "storageSizeGB":  {
+                                             "defaultValue":  32,
+                                             "type":  "int"
+                                         },
+                       "serverName":  {
+                                          "type":  "string"
+                                      },
+                       "skuTier":  {
+                                       "defaultValue":  "Burstable",
+                                       "type":  "string"
+                                   },
+                       "administratorLoginPassword":  {
+                                                          "type":  "securestring"
+                                                      },
+                       "skuName":  {
+                                       "defaultValue":  "Standard_B1ms",
+                                       "type":  "string"
+                                   },
+                       "publicNetworkAccess":  {
+                                                   "defaultValue":  "Disabled",
+                                                   "type":  "string"
+                                               },
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "postgresVersion":  {
+                                               "defaultValue":  "16",
+                                               "type":  "string"
+                                           },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "administratorLogin":  {
+                                                  "defaultValue":  "pgadmin",
+                                                  "type":  "string"
+                                              },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "backupRetentionDays":  {
+                                                   "defaultValue":  7,
+                                                   "type":  "int"
+                                               }
+                   }
+}

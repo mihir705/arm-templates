@@ -1,0 +1,90 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.Cdn/profiles', parameters('profileName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('profileName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Azure Front Door / CDN profile. Uses Standard_AzureFrontDoor (classic Standard_Microsoft is retired for new profiles)."
+                 },
+    "resources":  [
+                      {
+                          "sku":  {
+                                      "name":  "[parameters('skuName')]"
+                                  },
+                          "type":  "Microsoft.Cdn/profiles",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'cdn'), parameters('commonTags'))]",
+                          "apiVersion":  "2023-05-01",
+                          "name":  "[parameters('profileName')]",
+                          "location":  "[parameters('location')]"
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "profileName":  {
+                                           "type":  "string"
+                                       },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "skuName":  {
+                                       "defaultValue":  "Standard_AzureFrontDoor",
+                                       "allowedValues":  [
+                                                             "Standard_AzureFrontDoor",
+                                                             "Premium_AzureFrontDoor",
+                                                             "Standard_Verizon",
+                                                             "Premium_Verizon",
+                                                             "Standard_Akamai"
+                                                         ],
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Standard_AzureFrontDoor replaces retired classic Standard_Microsoft"
+                                                    }
+                                   },
+                       "location":  {
+                                        "defaultValue":  "global",
+                                        "type":  "string",
+                                        "metadata":  {
+                                                         "description":  "Azure Front Door profiles require location global"
+                                                     }
+                                    },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 }
+                   }
+}

@@ -1,0 +1,81 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.ContainerRegistry/registries', parameters('registryName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('registryName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Azure Container Registry with admin user disabled."
+                 },
+    "resources":  [
+                      {
+                          "sku":  {
+                                      "name":  "[parameters('skuName')]"
+                                  },
+                          "type":  "Microsoft.ContainerRegistry/registries",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'container-registry'), parameters('commonTags'))]",
+                          "apiVersion":  "2023-07-01",
+                          "name":  "[parameters('registryName')]",
+                          "location":  "[resourceGroup().location]",
+                          "properties":  {
+                                             "adminUserEnabled":  false,
+                                             "publicNetworkAccess":  "[parameters('publicNetworkAccess')]"
+                                         }
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "skuName":  {
+                                       "defaultValue":  "Standard",
+                                       "type":  "string"
+                                   },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "publicNetworkAccess":  {
+                                                   "defaultValue":  "Enabled",
+                                                   "type":  "string"
+                                               },
+                       "registryName":  {
+                                            "type":  "string"
+                                        }
+                   }
+}

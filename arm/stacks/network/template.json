@@ -1,0 +1,119 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Network stack — VNet and baseline NSGs. Deploy after foundation."
+  },
+  "parameters": {
+    "templateBaseUri": { "type": "string" },
+    "vnetName": { "type": "string", "defaultValue": "vnet-mycompany-prod" },
+    "addressPrefixes": {
+      "type": "array",
+      "defaultValue": ["10.0.0.0/16"]
+    },
+    "publicSubnetPrefix": { "type": "string", "defaultValue": "10.0.1.0/24" },
+    "privateSubnetPrefix": { "type": "string", "defaultValue": "10.0.2.0/24" },
+    "enableNatGateway": { "type": "bool", "defaultValue": true },
+    "environment": { "type": "string", "allowedValues": ["dev", "staging", "prod"] },
+    "project": { "type": "string" },
+    "owner": { "type": "string", "defaultValue": "platform-team" }
+  },
+  "variables": {
+    "commonTags": {
+      "Environment": "[parameters('environment')]",
+      "Project": "[parameters('project')]",
+      "Owner": "[parameters('owner')]",
+      "ManagedBy": "ARM",
+      "Stack": "network"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "vnetModule",
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/vnet/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "vnetName": { "value": "[parameters('vnetName')]" },
+          "addressPrefixes": { "value": "[parameters('addressPrefixes')]" },
+          "publicSubnetPrefix": { "value": "[parameters('publicSubnetPrefix')]" },
+          "privateSubnetPrefix": { "value": "[parameters('privateSubnetPrefix')]" },
+          "enableNatGateway": { "value": "[parameters('enableNatGateway')]" },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "appNsgModule",
+      "dependsOn": ["[resourceId('Microsoft.Resources/deployments', 'vnetModule')]"],
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/nsg/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "nsgName": { "value": "[concat('nsg-', parameters('project'), '-app-', parameters('environment'))]" },
+          "createDefaultEgress": { "value": true },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "dbNsgModule",
+      "dependsOn": ["[resourceId('Microsoft.Resources/deployments', 'vnetModule')]"],
+      "properties": {
+        "mode": "Incremental",
+        "templateLink": {
+          "uri": "[uri(parameters('templateBaseUri'), 'modules/nsg/template.json')]",
+          "contentVersion": "1.0.0.0"
+        },
+        "parameters": {
+          "nsgName": { "value": "[concat('nsg-', parameters('project'), '-db-', parameters('environment'))]" },
+          "createDefaultEgress": { "value": false },
+          "environment": { "value": "[parameters('environment')]" },
+          "project": { "value": "[parameters('project')]" },
+          "owner": { "value": "[parameters('owner')]" },
+          "commonTags": { "value": "[variables('commonTags')]" }
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "vnetId": {
+      "type": "string",
+      "value": "[reference('vnetModule').outputs.vnetId.value]"
+    },
+    "publicSubnetId": {
+      "type": "string",
+      "value": "[reference('vnetModule').outputs.publicSubnetId.value]"
+    },
+    "privateSubnetId": {
+      "type": "string",
+      "value": "[reference('vnetModule').outputs.privateSubnetId.value]"
+    },
+    "appNsgId": {
+      "type": "string",
+      "value": "[reference('appNsgModule').outputs.resourceId.value]"
+    },
+    "dbNsgId": {
+      "type": "string",
+      "value": "[reference('dbNsgModule').outputs.resourceId.value]"
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Azure Layer-4 load balancer (public or internal) with frontend IP configuration."
+  },
+  "parameters": {
+    "loadBalancerName": {
+      "type": "string",
+      "metadata": { "description": "Load balancer name" }
+    },
+    "loadBalancerType": {
+      "type": "string",
+      "defaultValue": "public",
+      "allowedValues": ["public", "internal"],
+      "metadata": { "description": "Public (internet-facing) or internal load balancer" }
+    },
+    "skuName": {
+      "type": "string",
+      "defaultValue": "Standard",
+      "allowedValues": ["Basic", "Standard"]
+    },
+    "publicIpAddressId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": { "description": "Resource ID of public IP (required when loadBalancerType is public)" }
+    },
+    "subnetId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": { "description": "Subnet resource ID (required when loadBalancerType is internal)" }
+    },
+    "environment": {
+      "type": "string",
+      "allowedValues": ["dev", "staging", "prod"]
+    },
+    "project": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 32
+    },
+    "owner": {
+      "type": "string",
+      "defaultValue": "platform-team"
+    },
+    "commonTags": {
+      "type": "object",
+      "defaultValue": {}
+    }
+  },
+  "variables": {
+    "frontendPropertiesPublic": {
+      "publicIPAddress": {
+        "id": "[parameters('publicIpAddressId')]"
+      }
+    },
+    "frontendPropertiesInternal": {
+      "subnet": {
+        "id": "[parameters('subnetId')]"
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/loadBalancers",
+      "apiVersion": "2023-11-01",
+      "name": "[parameters('loadBalancerName')]",
+      "location": "[resourceGroup().location]",
+      "sku": {
+        "name": "[parameters('skuName')]"
+      },
+      "tags": "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'load-balancer'), parameters('commonTags'))]",
+      "properties": {
+        "frontendIPConfigurations": [
+          {
+            "name": "frontend",
+            "properties": "[if(equals(parameters('loadBalancerType'), 'public'), variables('frontendPropertiesPublic'), variables('frontendPropertiesInternal'))]"
+          }
+        ],
+        "backendAddressPools": [
+          {
+            "name": "backend"
+          }
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "resourceId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Network/loadBalancers', parameters('loadBalancerName'))]"
+    },
+    "resourceName": {
+      "type": "string",
+      "value": "[parameters('loadBalancerName')]"
+    },
+    "frontendIpConfigurationId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Network/loadBalancers/frontendIPConfigurations', parameters('loadBalancerName'), 'frontend')]"
+    }
+  }
+}

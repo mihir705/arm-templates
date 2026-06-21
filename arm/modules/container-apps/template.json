@@ -1,0 +1,126 @@
+{
+    "outputs":  {
+                    "resourceId":  {
+                                       "value":  "[resourceId('Microsoft.App/containerApps', parameters('containerAppName'))]",
+                                       "type":  "string"
+                                   },
+                    "resourceName":  {
+                                         "value":  "[parameters('containerAppName')]",
+                                         "type":  "string"
+                                     }
+                },
+    "metadata":  {
+                     "description":  "Azure Container App with managed identity and HTTPS ingress."
+                 },
+    "resources":  [
+                      {
+                          "type":  "Microsoft.App/containerApps",
+                          "tags":  "[union(createObject('Environment', parameters('environment'), 'Project', parameters('project'), 'Owner', parameters('owner'), 'ManagedBy', 'ARM', 'Module', 'container-apps'), parameters('commonTags'))]",
+                          "apiVersion":  "2023-05-01",
+                          "name":  "[parameters('containerAppName')]",
+                          "identity":  {
+                                           "type":  "SystemAssigned"
+                                       },
+                          "location":  "[resourceGroup().location]",
+                          "properties":  {
+                                             "configuration":  {
+                                                                   "ingress":  {
+                                                                                   "external":  "[parameters('externalIngress')]",
+                                                                                   "allowInsecure":  false,
+                                                                                   "targetPort":  "[parameters('targetPort')]"
+                                                                               }
+                                                               },
+                                             "template":  {
+                                                              "containers":  [
+                                                                                 {
+                                                                                     "name":  "app",
+                                                                                     "resources":  {
+                                                                                                       "cpu":  "[json(parameters('cpu'))]",
+                                                                                                       "memory":  "[parameters('memory')]"
+                                                                                                   },
+                                                                                     "image":  "[parameters('containerImage')]"
+                                                                                 }
+                                                                             ],
+                                                              "scale":  {
+                                                                            "maxReplicas":  "[parameters('maxReplicas')]",
+                                                                            "minReplicas":  "[parameters('minReplicas')]"
+                                                                        }
+                                                          },
+                                             "managedEnvironmentId":  "[parameters('managedEnvironmentId')]"
+                                         }
+                      }
+                  ],
+    "$schema":  "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion":  "1.0.0.0",
+    "parameters":  {
+                       "project":  {
+                                       "maxLength":  32,
+                                       "minLength":  2,
+                                       "type":  "string",
+                                       "metadata":  {
+                                                        "description":  "Project name used in tagging and naming"
+                                                    }
+                                   },
+                       "containerAppName":  {
+                                                "type":  "string"
+                                            },
+                       "managedEnvironmentId":  {
+                                                    "type":  "string"
+                                                },
+                       "memory":  {
+                                      "defaultValue":  "1Gi",
+                                      "type":  "string"
+                                  },
+                       "commonTags":  {
+                                          "defaultValue":  {
+
+                                                           },
+                                          "type":  "object",
+                                          "metadata":  {
+                                                           "description":  "Additional tags merged with standard tags"
+                                                       }
+                                      },
+                       "owner":  {
+                                     "defaultValue":  "platform-team",
+                                     "type":  "string",
+                                     "metadata":  {
+                                                      "description":  "Team or individual responsible for the resource"
+                                                  }
+                                 },
+                       "containerImage":  {
+                                              "defaultValue":  "mcr.microsoft.com/azuredocs/containerapps-helloworld:latest",
+                                              "type":  "string"
+                                          },
+                       "targetPort":  {
+                                          "defaultValue":  80,
+                                          "type":  "int"
+                                      },
+                       "externalIngress":  {
+                                               "defaultValue":  true,
+                                               "type":  "bool"
+                                           },
+                       "environment":  {
+                                           "allowedValues":  [
+                                                                 "dev",
+                                                                 "staging",
+                                                                 "prod"
+                                                             ],
+                                           "type":  "string",
+                                           "metadata":  {
+                                                            "description":  "Environment name (dev, staging, prod)"
+                                                        }
+                                       },
+                       "minReplicas":  {
+                                           "defaultValue":  1,
+                                           "type":  "int"
+                                       },
+                       "cpu":  {
+                                   "defaultValue":  "0.5",
+                                   "type":  "string"
+                               },
+                       "maxReplicas":  {
+                                           "defaultValue":  3,
+                                           "type":  "int"
+                                       }
+                   }
+}
